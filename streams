@@ -1,0 +1,374 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamRecoup</title>
+
+<style>
+:root{
+--bg:#0f172a;
+--panel:#111827;
+--panel2:#020617;
+--border:#374151;
+--text:#f8fafc;
+--muted:#94a3b8;
+--accent:#38bdf8;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+background:linear-gradient(180deg,#0f172a 0%,#020617 100%);
+color:var(--text);
+padding:24px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:18px;
+padding:22px;
+margin-bottom:18px;
+}
+
+h1{
+margin-top:0;
+font-size:32px;
+}
+
+h2{
+margin:0 0 14px;
+font-size:18px;
+}
+
+.grid-3{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:18px;
+}
+
+.grid-4{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:18px;
+}
+
+.field{
+display:flex;
+flex-direction:column;
+gap:6px;
+}
+
+label{
+font-size:13px;
+color:var(--muted);
+font-weight:600;
+}
+
+input,select{
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:12px;
+padding:12px;
+color:white;
+font-size:15px;
+}
+
+.buttons{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:12px;
+}
+
+button{
+background:#0b1220;
+border:1px solid var(--border);
+color:white;
+padding:10px 14px;
+border-radius:999px;
+cursor:pointer;
+}
+
+button:hover{
+border-color:var(--accent);
+}
+
+.service{
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:14px;
+padding:16px;
+margin-top:14px;
+}
+
+.service h3{
+margin-top:0;
+margin-bottom:10px;
+}
+
+.service-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:16px;
+}
+
+.results{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:16px;
+}
+
+.card{
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:14px;
+padding:16px;
+}
+
+.kicker{
+font-size:12px;
+color:var(--muted);
+}
+
+.big{
+font-size:26px;
+font-weight:700;
+margin-top:6px;
+}
+
+@media (max-width:800px){
+
+.grid-3{grid-template-columns:1fr}
+.grid-4{grid-template-columns:1fr}
+.service-grid{grid-template-columns:1fr}
+.results{grid-template-columns:1fr}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>StreamRecoup</h1>
+
+<div class="panel">
+
+<h2>Project assumptions</h2>
+
+<div class="grid-3">
+
+<div class="field">
+<label>Project Name</label>
+<input id="projectName" value="Album">
+</div>
+
+<div class="field">
+<label>Recording / Production Cost ($)</label>
+<input id="projectCost" type="number" value="50000">
+</div>
+
+<div class="field">
+<label>Marketing / Misc Cost ($)</label>
+<input id="marketingCost" type="number" value="10000">
+</div>
+
+</div>
+
+<h2 style="margin-top:22px">Revenue split & recoup logic</h2>
+
+<div class="grid-4">
+
+<div class="field">
+<label>Label Share (%)</label>
+<input id="labelShare" type="number" value="80">
+</div>
+
+<div class="field">
+<label>Artist Share (%)</label>
+<input id="artistShare" type="number" value="20">
+</div>
+
+<div class="field">
+<label>Recoup Against</label>
+<select id="recoupSide">
+<option value="gross">Gross</option>
+<option value="label">Label</option>
+<option value="artist">Artist</option>
+</select>
+</div>
+
+<div class="field">
+<label>Profit Target ($)</label>
+<input id="profitTarget" type="number" value="0">
+</div>
+
+</div>
+
+<div class="buttons">
+<button onclick="setSplit(50,50)">50 / 50 split</button>
+<button onclick="setSplit(80,20)">80 / 20 split</button>
+<button onclick="setSplit(70,30)">70 / 30 split</button>
+<button onclick="reset()">Reset</button>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Streaming assumptions by DSP</h2>
+
+<div class="service">
+
+<h3>Spotify</h3>
+
+<div class="service-grid">
+
+<div class="field">
+<label>Projected Streams</label>
+<input id="spotifyStreams" type="number" value="10000000">
+</div>
+
+<div class="field">
+<label>Payout / Stream ($)</label>
+<input id="spotifyRate" type="number" step="0.000001" value="0.0035">
+</div>
+
+<div class="field">
+<label>Projected Revenue</label>
+<input id="spotifyRevenue" readonly>
+</div>
+
+</div>
+
+</div>
+
+<div class="service">
+
+<h3>Apple Music</h3>
+
+<div class="service-grid">
+
+<div class="field">
+<label>Projected Streams</label>
+<input id="appleStreams" type="number" value="3000000">
+</div>
+
+<div class="field">
+<label>Payout / Stream ($)</label>
+<input id="appleRate" type="number" step="0.000001" value="0.0075">
+</div>
+
+<div class="field">
+<label>Projected Revenue</label>
+<input id="appleRevenue" readonly>
+</div>
+
+</div>
+
+</div>
+
+<div class="service">
+
+<h3>YouTube</h3>
+
+<div class="service-grid">
+
+<div class="field">
+<label>Projected Streams</label>
+<input id="youtubeStreams" type="number" value="2000000">
+</div>
+
+<div class="field">
+<label>Payout / Stream ($)</label>
+<input id="youtubeRate" type="number" step="0.000001" value="0.001">
+</div>
+
+<div class="field">
+<label>Projected Revenue</label>
+<input id="youtubeRevenue" readonly>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Outputs</h2>
+
+<div class="results">
+
+<div class="card">
+<div class="kicker">Total Revenue</div>
+<div class="big" id="totalRevenue">$0</div>
+</div>
+
+<div class="card">
+<div class="kicker">Streams to Recoup</div>
+<div class="big" id="streamsRecoup">0</div>
+</div>
+
+<div class="card">
+<div class="kicker">Label Revenue</div>
+<div class="big" id="labelRevenue">$0</div>
+</div>
+
+<div class="card">
+<div class="kicker">Artist Revenue</div>
+<div class="big" id="artistRevenue">$0</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function money(n){
+return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n)
+}
+
+function number(n){
+return new Intl.NumberFormat('en-US').format(Math.round(n))
+}
+
+function setSplit(l,a){
+document.getElementById("labelShare").value=l
+document.getElementById("artistShare").value=a
+calc()
+}
+
+function reset(){
+location.reload()
+}
+
+function calc(){
+
+let cost=parseFloat(projectCost.value)+parseFloat(marketingCost.value)
+
+let labelShare=parseFloat(labelShareInput.value)/100
+let artistShare=parseFloat(artistShareInput.value)/100
+
+}
+
+</script>
+
+</body>
+</html>
